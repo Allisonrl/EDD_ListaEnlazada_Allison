@@ -1,20 +1,19 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Text;
 
 namespace ListaEnlazada.Logica
 {
     public class MiListaEnlazada
     {
-        // Campos
         private Nodo? _inicio;
         private Nodo? _fin;
         private int _cantidad;
 
-        // Propiedades
         public bool EstaVacia => _inicio == null;
         public int Cantidad => _cantidad;
 
-     
+        // 1. Agregar
         public void Agregar(int valor)
         {
             Nodo nuevo = new Nodo(valor);
@@ -33,7 +32,7 @@ namespace ListaEnlazada.Logica
             _cantidad++;
         }
 
-        // 2. Insertar en una posición
+        // 2. Insertar
         public void Insertar(int posicion, int valor)
         {
             if (posicion < 0 || posicion > _cantidad)
@@ -62,24 +61,16 @@ namespace ListaEnlazada.Logica
             _cantidad++;
         }
 
+        // 3. Eliminar por valor
         public bool Eliminar(int valor)
         {
-            Nodo? actual = _inicio;
-            int posicion = 0;
+            int posicion = BusquedaSecuencial(valor);
 
-            while (actual != null)
-            {
-                if (actual.Dato == valor)
-                {
-                    EliminarEnPosicion(posicion);
-                    return true;
-                }
+            if (posicion == -1)
+                return false;
 
-                actual = actual.Siguiente;
-                posicion++;
-            }
-
-            return false;
+            EliminarEnPosicion(posicion);
+            return true;
         }
 
         // 3. Eliminar por posición
@@ -107,7 +98,7 @@ namespace ListaEnlazada.Logica
             _cantidad--;
         }
 
-        // 4. Cambiar el valor de una posición
+        // 4. Cambiar
         public void Cambiar(int posicion, int nuevoValor)
         {
             if (posicion < 0 || posicion >= _cantidad)
@@ -116,7 +107,7 @@ namespace ListaEnlazada.Logica
             ObtenerNodo(posicion).Dato = nuevoValor;
         }
 
-        // 5. Llenar con valores aleatorios (reemplaza el contenido)
+        // 5. Llenar
         public void Llenar(int cantidad, int minimo, int maximo)
         {
             _inicio = null;
@@ -129,7 +120,7 @@ namespace ListaEnlazada.Logica
                 Agregar(random.Next(minimo, maximo + 1));
         }
 
-        // 6. Mostrar el contenido
+        // 6. ToString
         public override string ToString()
         {
             if (EstaVacia)
@@ -151,13 +142,13 @@ namespace ListaEnlazada.Logica
             return texto.ToString();
         }
 
-        // Número es par
+        // 7. EsPar
         public bool EsPar(int numero)
         {
             return numero % 2 == 0;
         }
 
-        // Número es primo
+        // 8. EsPrimo
         public bool EsPrimo(int numero)
         {
             if (numero < 2)
@@ -178,7 +169,7 @@ namespace ListaEnlazada.Logica
             return true;
         }
 
-        // 9. Devuelve una nueva lista con los números pares
+        // 9. ObtenerPares
         public MiListaEnlazada ObtenerPares()
         {
             MiListaEnlazada pares = new MiListaEnlazada();
@@ -195,7 +186,7 @@ namespace ListaEnlazada.Logica
             return pares;
         }
 
-        // lista números primos
+        // 10. ObtenerPrimos
         public MiListaEnlazada ObtenerPrimos()
         {
             MiListaEnlazada primos = new MiListaEnlazada();
@@ -210,6 +201,76 @@ namespace ListaEnlazada.Logica
             }
 
             return primos;
+        }
+
+        // 11. Búsqueda secuencial
+        public int BusquedaSecuencial(int valor)
+        {
+            Nodo? actual = _inicio;
+            int posicion = 0;
+
+            while (actual != null)
+            {
+                if (actual.Dato == valor)
+                    return posicion;
+
+                actual = actual.Siguiente;
+                posicion++;
+            }
+
+            return -1;
+        }
+
+        // 12. Búsqueda secuencial mejorada
+        public int BusquedaSecuencialMejorada(int valor, out int comparaciones)
+        {
+            Nodo? actual = _inicio;
+            int posicion = 0;
+            comparaciones = 0;
+
+            while (actual != null)
+            {
+                comparaciones++;
+
+                if (actual.Dato == valor)
+                    return posicion;
+
+                actual = actual.Siguiente;
+                posicion++;
+            }
+
+            return -1;
+        }
+
+        // 13. Buscar todos
+        public MiListaEnlazada BuscarTodos(int valor)
+        {
+            MiListaEnlazada posiciones = new MiListaEnlazada();
+            Nodo? actual = _inicio;
+            int posicion = 0;
+
+            while (actual != null)
+            {
+                if (actual.Dato == valor)
+                    posiciones.Agregar(posicion);
+
+                actual = actual.Siguiente;
+                posicion++;
+            }
+
+            return posiciones;
+        }
+
+        // Medición de tiempo
+        public static string FormatearTiempo(Stopwatch cronometro)
+        {
+            TimeSpan tiempo = cronometro.Elapsed;
+            long nanosegundos = tiempo.Ticks * 100;
+
+            return $"Minutos:      {tiempo.TotalMinutes:F8}\n" +
+                   $"Segundos:     {tiempo.TotalSeconds:F7}\n" +
+                   $"Milisegundos: {tiempo.TotalMilliseconds:F4}\n" +
+                   $"Nanosegundos: {nanosegundos:N0}";
         }
 
         private Nodo ObtenerNodo(int posicion)
