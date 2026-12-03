@@ -1,8 +1,27 @@
-﻿using ListaEnlazada.Logica;
+﻿using System;
+using System.Text;
+using ListaEnlazada.Logica;
 
-Nodo primero = new Nodo(10);
-Nodo segundo = new Nodo(20);
-primero.Siguiente = segundo;
+Console.OutputEncoding = Encoding.UTF8;
 
-Console.WriteLine(primero.Dato);
-Console.WriteLine(primero.Siguiente.Dato);
+MiListaEnlazada lista = new MiListaEnlazada();
+
+lista.Agregar(10);
+lista.Agregar(20);
+lista.Agregar(30);
+Console.WriteLine(lista);   
+
+lista.Insertar(1, 15);
+Console.WriteLine(lista);   
+
+lista.Cambiar(2, 25);
+Console.WriteLine(lista);   
+
+lista.Eliminar(15);
+Console.WriteLine(lista);  
+
+lista.EliminarEnPosicion(0);
+Console.WriteLine(lista);   
+
+lista.Llenar(10, 1, 100);
+Console.WriteLine(lista);   

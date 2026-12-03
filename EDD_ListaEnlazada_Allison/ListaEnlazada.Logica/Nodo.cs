@@ -2,15 +2,13 @@
 {
     public class Nodo
     {
-        //Constructor
+        public int Dato;
+        public Nodo? Siguiente;
+
         public Nodo(int dato)
         {
             Dato = dato;
             Siguiente = null;
         }
-
-        //Propiedades
-        public int Dato { get; set; }
-        public Nodo? Siguiente { get; set; }
     }
 }
