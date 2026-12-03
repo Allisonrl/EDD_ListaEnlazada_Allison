@@ -151,6 +151,67 @@ namespace ListaEnlazada.Logica
             return texto.ToString();
         }
 
+        // Número es par
+        public bool EsPar(int numero)
+        {
+            return numero % 2 == 0;
+        }
+
+        // Número es primo
+        public bool EsPrimo(int numero)
+        {
+            if (numero < 2)
+                return false;
+
+            if (numero == 2)
+                return true;
+
+            if (EsPar(numero))
+                return false;
+
+            for (int divisor = 3; divisor <= numero / divisor; divisor += 2)
+            {
+                if (numero % divisor == 0)
+                    return false;
+            }
+
+            return true;
+        }
+
+        // 9. Devuelve una nueva lista con los números pares
+        public MiListaEnlazada ObtenerPares()
+        {
+            MiListaEnlazada pares = new MiListaEnlazada();
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                if (EsPar(actual.Dato))
+                    pares.Agregar(actual.Dato);
+
+                actual = actual.Siguiente;
+            }
+
+            return pares;
+        }
+
+        // lista números primos
+        public MiListaEnlazada ObtenerPrimos()
+        {
+            MiListaEnlazada primos = new MiListaEnlazada();
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                if (EsPrimo(actual.Dato))
+                    primos.Agregar(actual.Dato);
+
+                actual = actual.Siguiente;
+            }
+
+            return primos;
+        }
+
         private Nodo ObtenerNodo(int posicion)
         {
             Nodo actual = _inicio!;
