@@ -260,6 +260,102 @@ namespace ListaEnlazada.Logica
 
             return posiciones;
         }
+        //  Burbuja
+        public void OrdenamientoBurbuja()
+        {
+            if (_cantidad < 2)
+                return;
+
+            Nodo? limite = null;
+            bool huboCambio;
+
+            do
+            {
+                huboCambio = false;
+                Nodo actual = _inicio!;
+
+                while (actual.Siguiente != limite)
+                {
+                    if (actual.Dato > actual.Siguiente!.Dato)
+                    {
+                        Intercambiar(actual, actual.Siguiente);
+                        huboCambio = true;
+                    }
+
+                    actual = actual.Siguiente;
+                }
+
+                limite = actual;
+            } while (huboCambio);
+        }
+
+        // 15. Selección
+        public void OrdenamientoSeleccion()
+        {
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                Nodo minimo = actual;
+                Nodo? revisar = actual.Siguiente;
+
+                while (revisar != null)
+                {
+                    if (revisar.Dato < minimo.Dato)
+                        minimo = revisar;
+
+                    revisar = revisar.Siguiente;
+                }
+
+                if (minimo != actual)
+                    Intercambiar(actual, minimo);
+
+                actual = actual.Siguiente;
+            }
+        }
+
+        // 16. Inserción
+        public void OrdenamientoInsercion()
+        {
+            Nodo? ordenada = null;
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                Nodo? siguiente = actual.Siguiente;
+
+                if (ordenada == null || actual.Dato <= ordenada.Dato)
+                {
+                    actual.Siguiente = ordenada;
+                    ordenada = actual;
+                }
+                else
+                {
+                    Nodo anterior = ordenada;
+
+                    while (anterior.Siguiente != null && anterior.Siguiente.Dato < actual.Dato)
+                        anterior = anterior.Siguiente;
+
+                    actual.Siguiente = anterior.Siguiente;
+                    anterior.Siguiente = actual;
+                }
+
+                actual = siguiente;
+            }
+
+            _inicio = ordenada;
+            _fin = _inicio;
+
+            while (_fin?.Siguiente != null)
+                _fin = _fin.Siguiente;
+        }
+
+        private void Intercambiar(Nodo a, Nodo b)
+        {
+            int temporal = a.Dato;
+            a.Dato = b.Dato;
+            b.Dato = temporal;
+        }
 
         // Medición de tiempo
         public static string FormatearTiempo(Stopwatch cronometro)

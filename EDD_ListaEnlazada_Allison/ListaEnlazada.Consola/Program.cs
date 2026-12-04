@@ -5,78 +5,193 @@ using ListaEnlazada.Logica;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-//  Operaciones
 MiListaEnlazada lista = new MiListaEnlazada();
+int opcion;
 
-lista.Agregar(10);
-lista.Agregar(20);
-lista.Agregar(30);
-Console.WriteLine(lista);
+do
+{
+    Console.WriteLine($"\n===== LISTA ENLAZADA ({lista.Cantidad} elementos) =====");
+    Console.WriteLine("1. Agregar");
+    Console.WriteLine("2. Insertar");
+    Console.WriteLine("3. Eliminar");
+    Console.WriteLine("4. Cambiar");
+    Console.WriteLine("5. Mostrar Lista");
+    Console.WriteLine("6. Llenar Aleatoriamente");
+    Console.WriteLine("7. Obtener Pares");
+    Console.WriteLine("8. Obtener Primos");
+    Console.WriteLine("9. Búsqueda Secuencial");
+    Console.WriteLine("10. Búsqueda Mejorada");
+    Console.WriteLine("11. Buscar Todos");
+    Console.WriteLine("12. Ordenamiento Burbuja");
+    Console.WriteLine("13. Ordenamiento Selección");
+    Console.WriteLine("14. Ordenamiento Inserción");
+    Console.WriteLine("15. Salir");
 
-lista.Insertar(1, 15);
-Console.WriteLine(lista);
+    opcion = LeerEntero("Elige una opción: ");
 
-lista.Cambiar(2, 25);
-Console.WriteLine(lista);
+    if (lista.EstaVacia && opcion != 1 && opcion != 2 && opcion != 6 && opcion >= 1 && opcion <= 14)
+    {
+        Console.WriteLine("La lista está vacía.");
+        continue;
+    }
 
-lista.Eliminar(15);
-Console.WriteLine(lista);
+    switch (opcion)
+    {
+        case 1:
+            {
+                int valor = LeerEntero("Valor: ");
+                Medir(() => lista.Agregar(valor));
+                break;
+            }
+        case 2:
+            {
+                int posicion = LeerRango("Posición: ", 0, lista.Cantidad);
+                int valor = LeerEntero("Valor: ");
+                Medir(() => lista.Insertar(posicion, valor));
+                break;
+            }
+        case 3:
+            {
+                int tipo = LeerRango("1) Por posición  2) Por valor: ", 1, 2);
 
-lista.EliminarEnPosicion(0);
-Console.WriteLine(lista);
+                if (tipo == 1)
+                {
+                    int posicion = LeerRango("Posición: ", 0, lista.Cantidad - 1);
+                    Medir(() => lista.EliminarEnPosicion(posicion));
+                }
+                else
+                {
+                    int valor = LeerEntero("Valor: ");
+                    bool eliminado = false;
+                    Medir(() => eliminado = lista.Eliminar(valor));
+                    Console.WriteLine(eliminado ? "Elemento eliminado." : "Valor no encontrado.");
+                }
+                break;
+            }
+        case 4:
+            {
+                int posicion = LeerRango("Posición: ", 0, lista.Cantidad - 1);
+                int valor = LeerEntero("Nuevo valor: ");
+                Medir(() => lista.Cambiar(posicion, valor));
+                break;
+            }
+        case 5:
+            {
+                string texto = "";
+                Medir(() => texto = lista.ToString());
+                Console.WriteLine(texto);
+                break;
+            }
+        case 6:
+            {
+                int cantidad = LeerRango("Cantidad de registros: ", 1, 2000000);
+                Medir(() => lista.Llenar(cantidad, 1, 1000000));
+                break;
+            }
+        case 7:
+            {
+                MiListaEnlazada pares = new MiListaEnlazada();
+                Medir(() => pares = lista.ObtenerPares());
+                Mostrar(pares);
+                break;
+            }
+        case 8:
+            {
+                MiListaEnlazada primos = new MiListaEnlazada();
+                Medir(() => primos = lista.ObtenerPrimos());
+                Mostrar(primos);
+                break;
+            }
+        case 9:
+            {
+                int valor = LeerEntero("Valor a buscar: ");
+                int posicion = -1;
+                Medir(() => posicion = lista.BusquedaSecuencial(valor));
+                Console.WriteLine(posicion == -1 ? "No encontrado." : $"Posición: {posicion}");
+                break;
+            }
+        case 10:
+            {
+                int valor = LeerEntero("Valor a buscar: ");
+                int posicion = -1;
+                int comparaciones = 0;
+                Medir(() => posicion = lista.BusquedaSecuencialMejorada(valor, out comparaciones));
+                Console.WriteLine(posicion == -1 ? "No encontrado." : $"Posición: {posicion}");
+                Console.WriteLine($"Comparaciones: {comparaciones}");
+                break;
+            }
+        case 11:
+            {
+                int valor = LeerEntero("Valor a buscar: ");
+                MiListaEnlazada posiciones = new MiListaEnlazada();
+                Medir(() => posiciones = lista.BuscarTodos(valor));
 
-lista.Llenar(10, 1, 100);
-Console.WriteLine(lista);
+                if (posiciones.EstaVacia)
+                    Console.WriteLine("No encontrado.");
+                else
+                    Mostrar(posiciones);
+                break;
+            }
+        case 12:
+            Ordenar(lista.OrdenamientoBurbuja);
+            break;
+        case 13:
+            Ordenar(lista.OrdenamientoSeleccion);
+            break;
+        case 14:
+            Ordenar(lista.OrdenamientoInsercion);
+            break;
+        case 15:
+            Console.WriteLine("Fin del programa.");
+            break;
+        default:
+            Console.WriteLine("Opción no válida.");
+            break;
+    }
+} while (opcion != 15);
 
-Console.WriteLine("\n--- Análisis numérico ---");
+int LeerEntero(string mensaje)
+{
+    int numero;
+    Console.Write(mensaje);
 
-MiListaEnlazada numeros = new MiListaEnlazada();
+    while (!int.TryParse(Console.ReadLine(), out numero))
+        Console.Write("Escribe un número entero: ");
 
-for (int i = 1; i <= 12; i++)
-    numeros.Agregar(i);
+    return numero;
+}
 
-Console.WriteLine($"Lista:  {numeros}");
-Console.WriteLine($"Pares:  {numeros.ObtenerPares()}");
-Console.WriteLine($"Primos: {numeros.ObtenerPrimos()}");
+int LeerRango(string mensaje, int minimo, int maximo)
+{
+    int numero = LeerEntero(mensaje);
 
-// --- Búsquedas ---
-Console.WriteLine("\n--- Búsquedas ---");
+    while (numero < minimo || numero > maximo)
+        numero = LeerEntero($"Debe estar entre {minimo} y {maximo}: ");
 
-MiListaEnlazada busqueda = new MiListaEnlazada();
-busqueda.Agregar(10);
-busqueda.Agregar(20);
-busqueda.Agregar(10);
-busqueda.Agregar(30);
-busqueda.Agregar(10);
+    return numero;
+}
 
-Console.WriteLine($"Lista: {busqueda}");
-Console.WriteLine($"Posiciones del 10: {busqueda.BuscarTodos(10)}");
+void Medir(Action proceso)
+{
+    Stopwatch cronometro = Stopwatch.StartNew();
+    proceso();
+    cronometro.Stop();
 
-//  Prueba 
-Console.WriteLine("\n--- Prueba con 600,001 registros ---");
+    Console.WriteLine("\n--- Tiempo de ejecución ---");
+    Console.WriteLine(MiListaEnlazada.FormatearTiempo(cronometro));
+}
 
-MiListaEnlazada grande = new MiListaEnlazada();
-grande.Llenar(600000, 1, 1000000);
-grande.Agregar(-1); 
+void Mostrar(MiListaEnlazada resultado)
+{
+    Console.WriteLine($"Total: {resultado.Cantidad}");
 
-Stopwatch cronometro = Stopwatch.StartNew();
-int posicion = grande.BusquedaSecuencial(-1);
-cronometro.Stop();
-Console.WriteLine($"\nSecuencial - Posición: {posicion}");
-Console.WriteLine(MiListaEnlazada.FormatearTiempo(cronometro));
+    if (resultado.Cantidad <= 100 || LeerRango("¿Mostrar todos? 1) Sí  2) No: ", 1, 2) == 1)
+        Console.WriteLine(resultado);
+}
 
-cronometro.Restart();
-posicion = grande.BusquedaSecuencialMejorada(-1, out int comparaciones);
-cronometro.Stop();
-Console.WriteLine($"\nMejorada - Posición: {posicion}");
-Console.WriteLine($"Comparaciones: {comparaciones}");
-Console.WriteLine(MiListaEnlazada.FormatearTiempo(cronometro));
-
-cronometro.Restart();
-MiListaEnlazada encontrados = grande.BuscarTodos(-1);
-cronometro.Stop();
-Console.WriteLine($"\nBuscar todos - Posiciones: {encontrados}");
-Console.WriteLine(MiListaEnlazada.FormatearTiempo(cronometro));
-
-int noExiste = grande.BusquedaSecuencial(-5);
-Console.WriteLine(noExiste == -1 ? "\nValor -5 no encontrado." : $"\nPosición: {noExiste}");
+void Ordenar(Action metodo)
+{
+    Console.WriteLine("Ordenando espera");
+    Medir(metodo);
+    Mostrar(lista);
+}
